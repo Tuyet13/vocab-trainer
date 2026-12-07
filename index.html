@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Từ Vựng Cá Nhân</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px; }
+    .container { max-width: 880px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px; background: var(--primary);
+      color: #fff; display: grid; place-items: center; font-size: 1.25rem;
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 700; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .select-pill {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 0.88rem; cursor: pointer;
+    }
+    .btn-quiz {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--primary); color: #fff; text-decoration: none;
+      padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 0.92rem;
+      transition: 0.2s; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+    }
+    .btn-quiz:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .badge { background: rgba(255,255,255,0.22); padding: 2px 8px; border-radius: 99px; font-size: 0.8rem; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04); margin-bottom: 20px;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: 1.2fr 0.7fr 1.4fr auto; gap: 12px; align-items: end;
+    }
+    @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.95rem; outline: none; transition: 0.2s; background: #fff;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .btn-preview-speak {
+      position: absolute; right: 8px; background: var(--primary-soft); color: var(--primary);
+      border: none; width: 30px; height: 30px; border-radius: 8px; cursor: pointer;
+      display: grid; place-items: center; transition: 0.15s;
+    }
+    .btn-preview-speak:hover { background: var(--primary); color: #fff; }
+
+    .btn-add {
+      background: var(--primary); color: #fff; border: none; padding: 11px 20px;
+      border-radius: 10px; font-weight: 600; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 6px; transition: 0.2s; height: 42px;
+    }
+    .btn-add:hover { background: var(--primary-hover); }
+    .btn-add:disabled { opacity: 0.6; cursor: not-allowed; }
+    .note-row { margin-top: 12px; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .search-box { position: relative; flex: 1; min-width: 220px; }
+    .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .search-box input { padding-left: 36px; }
+
+    .tool-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-ghost {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-size: 0.85rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+    }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+
+    .word-list { display: grid; gap: 10px; }
+    .word-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; transition: 0.15s;
+    }
+    .word-item:hover { border-color: #cbd5e1; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04); }
+    .word-item.mastered { border-left: 4px solid var(--success); }
+
+    .word-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+    .speak-btn {
+      width: 40px; height: 40px; border-radius: 10px; border: none;
+      background: var(--primary-soft); color: var(--primary); font-size: 1.15rem;
+      cursor: pointer; flex-shrink: 0; display: grid; place-items: center; transition: 0.15s;
+    }
+    .speak-btn:hover { background: var(--primary); color: #fff; transform: scale(1.05); }
+
+    .word-info { min-width: 0; }
+    .word-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .en-word { font-size: 1.08rem; font-weight: 700; color: var(--text); }
+    .pos-tag { font-size: 0.75rem; background: #f1f5f9; color: var(--muted); padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+    .status-tag { font-size: 0.72rem; background: #dcfce7; color: #15803d; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+    .vi-meaning { color: #334155; font-size: 0.96rem; margin-top: 3px; }
+    .word-note { color: var(--muted); font-size: 0.82rem; margin-top: 3px; font-style: italic; }
+
+    .word-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; color: var(--muted); cursor: pointer; display: grid; place-items: center; transition: 0.15s;
+    }
+    .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+    .icon-btn.del:hover { color: var(--danger); border-color: var(--danger); }
+
+    .empty-state {
+      text-align: center; padding: 48px 16px; color: var(--muted);
+      background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius);
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; opacity: 0;
+      pointer-events: none; transition: 0.25s; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(-4px); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon"><i class="bi bi-cloud-check-fill"></i></div>
+        <div>
+          <h1>Kho Từ Vựng Cá Nhân</h1>
+          <p>Đồng bộ tự động trên mọi thiết bị</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <select id="accentSelect" class="select-pill" title="Giọng đọc">
+          <option value="en-US">🇺🇸 Giọng Mỹ (US)</option>
+          <option value="en-GB">🇬🇧 Giọng Anh (UK)</option>
+        </select>
+        <a href="quiz.html" class="btn-quiz">
+          <i class="bi bi-controller"></i> Sang trang Kiểm tra
+          <span class="badge" id="totalBadge">0</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <form id="vocabForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="enInput">Từ vựng tiếng Anh *</label>
+            <div class="input-wrap">
+              <input type="text" id="enInput" placeholder="VD: accomplish" required autocomplete="off" />
+              <button type="button" class="btn-preview-speak" id="previewSpeakBtn" title="Nghe thử phát âm">
+                <i class="bi bi-volume-up-fill"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="posInput">Loại từ</label>
+            <select id="posInput">
+              <option value="">-- Không chọn --</option>
+              <option value="n">Danh từ (n)</option>
+              <option value="v">Động từ (v)</option>
+              <option value="adj">Tính từ (adj)</option>
+              <option value="adv">Trạng từ (adv)</option>
+              <option value="phrase">Cụm từ / Idiom</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="viInput">Nghĩa tiếng Việt (tự nhập) *</label>
+            <input type="text" id="viInput" placeholder="VD: hoàn thành, đạt được" required autocomplete="off" />
+          </div>
+
+          <button type="submit" class="btn-add" id="submitBtn">
+            <i class="bi bi-plus-lg"></i> Lưu từ
+          </button>
+        </div>
+
+        <div class="note-row field">
+          <input type="text" id="noteInput" placeholder="Ghi chú / câu ví dụ ngắn (không bắt buộc)..." autocomplete="off" />
+        </div>
+      </form>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" id="searchInput" placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..." />
+      </div>
+
+      <div class="tool-btns">
+        <select id="filterStatus" class="select-pill">
+          <option value="all">Tất cả từ</option>
+          <option value="learning">Chưa thuộc</option>
+          <option value="mastered">Đã thuộc</option>
+        </select>
+        <button type="button" class="btn-ghost" id="exportBtn" title="Tải bản sao lưu JSON">
+          <i class="bi bi-download"></i> Sao lưu JSON
+        </button>
+      </div>
+    </div>
+
+    <div id="wordList" class="word-list">
+      <div class="empty-state">Đang tải dữ liệu từ đám mây...</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2Low-9b2yzgpDtgxqclZsHfD2uGWlWTc",
+      authDomain: "vocab-trainer-9d684.firebaseapp.com",
+      projectId: "vocab-trainer-9d684",
+      storageBucket: "vocab-trainer-9d684.firebasestorage.app",
+      messagingSenderId: "271038625171",
+      appId: "1:271038625171:web:e1fe16faea4943fec2e466",
+      measurementId: "G-5WPDY3DRQJ"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const vocabCol = db.collection('vocab');
+
+    let vocabList = [];
+    let editId = null;
+
+    const enInput = document.getElementById('enInput');
+    const posInput = document.getElementById('posInput');
+    const viInput = document.getElementById('viInput');
+    const noteInput = document.getElementById('noteInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const wordListEl = document.getElementById('wordList');
+    const searchInput = document.getElementById('searchInput');
+    const filterStatus = document.getElementById('filterStatus');
+    const accentSelect = document.getElementById('accentSelect');
+    const totalBadge = document.getElementById('totalBadge');
+
+    vocabCol.orderBy('createdAt', 'desc').onSnapshot((snapshot) => {
+      vocabList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      renderList();
+    }, (err) => {
+      console.error(err);
+      showToast('Lỗi kết nối Firebase! Kiểm tra lại tab Quy tắc (Rules).');
+    });
+
+    const savedAccent = localStorage.getItem('vocab_accent');
+    if (savedAccent) accentSelect.value = savedAccent;
+    accentSelect.addEventListener('change', () => localStorage.setItem('vocab_accent', accentSelect.value));
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function speakWord(text) {
+      if (!text || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const lang = accentSelect.value || 'en-US';
+      utter.lang = lang;
+      utter.rate = 0.95;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find(v => v.lang === lang) || voices.find(v => v.lang.startsWith('en'));
+      if (matched) utter.voice = matched;
+      window.speechSynthesis.speak(utter);
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    document.getElementById('previewSpeakBtn').addEventListener('click', () => {
+      const word = enInput.value.trim();
+      if (word) speakWord(word);
+      else enInput.focus();
+    });
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    document.getElementById('vocabForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const en = enInput.value.trim();
+      const vi = viInput.value.trim();
+      const pos = posInput.value;
+      const note = noteInput.value.trim();
+      if (!en || !vi) return;
+
+      submitBtn.disabled = true;
+      try {
+        if (editId) {
+          await vocabCol.doc(editId).update({ en, vi, pos, note });
+          showToast('Đã cập nhật lên cloud!');
+          editId = null;
+          submitBtn.innerHTML = '<i class="bi bi-plus-lg"></i> Lưu từ';
+        } else {
+          await vocabCol.add({
+            en,
+            vi,
+            pos,
+            note,
+            mastered: false,
+            createdAt: Date.now()
+          });
+          showToast(`Đã lưu "${en}" lên cloud`);
+          speakWord(en);
+        }
+        e.target.reset();
+        enInput.focus();
+      } catch (err) {
+        console.error(err);
+        showToast('Không thể lưu dữ liệu! Kiểm tra tab Quy tắc.');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    function renderList() {
+      totalBadge.textContent = vocabList.length;
+      const q = searchInput.value.trim().toLowerCase();
+      const status = filterStatus.value;
+
+      const filtered = vocabList.filter(item => {
+        const matchText = item.en.toLowerCase().includes(q) || item.vi.toLowerCase().includes(q);
+        const matchStatus =
+          status === 'all' ||
+          (status === 'mastered' && item.mastered) ||
+          (status === 'learning' && !item.mastered);
+        return matchText && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        wordListEl.innerHTML = `
+          <div class="empty-state">
+            <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+            <p style="margin-top: 8px;">Chưa có từ vựng nào phù hợp.</p>
+          </div>`;
+        return;
+      }
+
+      wordListEl.innerHTML = filtered.map(item => `
+        <div class="word-item ${item.mastered ? 'mastered' : ''}">
+          <div class="word-left">
+            <button type="button" class="speak-btn" onclick="speakWord('${escapeHTML(item.en).replace(/'/g, "\\'")}')" title="Nghe phát âm">
+              <i class="bi bi-volume-up-fill"></i>
+            </button>
+            <div class="word-info">
+              <div class="word-title">
+                <span class="en-word">${escapeHTML(item.en)}</span>
+                ${item.pos ? `<span class="pos-tag">${escapeHTML(item.pos)}</span>` : ''}
+                ${item.mastered ? `<span class="status-tag">Đã thuộc</span>` : ''}
+              </div>
+              <div class="vi-meaning">${escapeHTML(item.vi)}</div>
+              ${item.note ? `<div class="word-note">VD: ${escapeHTML(item.note)}</div>` : ''}
+            </div>
+          </div>
+          <div class="word-actions">
+            <button type="button" class="icon-btn" onclick="toggleMastered('${item.id}', ${!item.mastered})" title="${item.mastered ? 'Đánh dấu chưa thuộc' : 'Đánh dấu đã thuộc'}">
+              <i class="bi ${item.mastered ? 'bi-check-circle-fill' : 'bi-check-circle'}" style="${item.mastered ? 'color:#10b981' : ''}"></i>
+            </button>
+            <button type="button" class="icon-btn" onclick="editWord('${item.id}')" title="Sửa">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button type="button" class="icon-btn del" onclick="deleteWord('${item.id}')" title="Xóa">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.toggleMastered = async (id, nextState) => {
+      await vocabCol.doc(id).update({ mastered: nextState });
+    };
+
+    window.editWord = (id) => {
+      const item = vocabList.find(w => w.id === id);
+      if (!item) return;
+      editId = id;
+      enInput.value = item.en;
+      posInput.value = item.pos || '';
+      viInput.value = item.vi;
+      noteInput.value = item.note || '';
+      submitBtn.innerHTML = '<i class="bi bi-check-lg"></i> Cập nhật';
+      enInput.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteWord = async (id) => {
+      await vocabCol.doc(id).delete();
+      showToast('Đã xóa từ vựng');
+    };
+
+    searchInput.addEventListener('input', renderList);
+    filterStatus.addEventListener('change', renderList);
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(vocabList, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `tu-vung-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    });
+  </script>
+</body>
+</html> 

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm Tra Từ Vựng</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px; }
+    .container { max-width: 720px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 15px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; transition: 0.2s;
+    }
+    .btn-back:hover { border-color: var(--primary); color: var(--primary); }
+
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-select {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); font-size: 0.88rem; cursor: pointer;
+    }
+
+    .mode-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: #e2e8f0; padding: 5px; border-radius: 12px; margin-bottom: 18px;
+    }
+    .mode-btn {
+      border: none; background: transparent; padding: 9px 10px; border-radius: 9px;
+      font-weight: 600; font-size: 0.88rem; color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
+    .mode-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+    .stats-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.88rem; color: var(--muted); margin-bottom: 10px;
+    }
+    .progress-track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+    .quiz-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 28px 24px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05); text-align: center;
+    }
+    .audio-controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
+    .btn-audio {
+      display: inline-flex; align-items: center; gap: 6px; border: none;
+      background: var(--primary-soft); color: var(--primary); padding: 10px 16px;
+      border-radius: 99px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.15s;
+    }
+    .btn-audio:hover { background: var(--primary); color: #fff; }
+
+    .prompt-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .prompt-main { font-size: 1.75rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .prompt-sub { font-size: 0.92rem; color: var(--muted); margin-bottom: 22px; }
+
+    .type-form { max-width: 440px; margin: 0 auto; }
+    .type-input {
+      width: 100%; padding: 14px 16px; font-size: 1.15rem; text-align: center;
+      border: 2px solid var(--border); border-radius: 12px; outline: none; transition: 0.2s;
+    }
+    .type-input:focus { border-color: var(--primary); }
+    .type-input.correct { border-color: var(--success); background: var(--success-bg); color: #065f46; }
+    .type-input.wrong { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
+
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
+    @media (max-width: 560px) { .options-grid { grid-template-columns: 1fr; } }
+    .opt-btn {
+      padding: 14px 16px; border: 2px solid var(--border); border-radius: 12px;
+      background: #fff; font-size: 0.98rem; font-weight: 500; cursor: pointer; transition: 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: #065f46; font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
+
+    .flashcard-box {
+      border: 2px dashed #cbd5e1; border-radius: 14px; padding: 34px 20px;
+      cursor: pointer; transition: 0.2s; background: #fafbff;
+    }
+    .flashcard-box:hover { border-color: var(--primary); }
+    .fc-actions { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
+
+    .feedback { margin-top: 18px; padding: 12px 16px; border-radius: 12px; font-size: 0.95rem; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: #065f46; }
+    .feedback.err { background: var(--danger-bg); color: #991b1b; }
+
+    .btn-primary {
+      margin-top: 18px; background: var(--primary); color: #fff; border: none;
+      padding: 12px 26px; border-radius: 10px; font-weight: 600; font-size: 0.98rem;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; border: none; padding: 11px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .btn-danger { background: var(--danger); color: #fff; border: none; padding: 11px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+
+    .empty-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 40px 20px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="btn-back"><i class="bi bi-arrow-left"></i> Quay lại Thêm từ</a>
+
+      <div class="controls">
+        <select id="scopeSelect" class="pill-select">
+          <option value="all">Tất cả từ vựng</option>
+          <option value="learning">Chỉ từ chưa thuộc</option>
+        </select>
+        <select id="accentSelect" class="pill-select">
+          <option value="en-US">🇺🇸 Giọng Mỹ</option>
+          <option value="en-GB">🇬🇧 Giọng Anh</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-btn active" data-mode="typing"><i class="bi bi-keyboard"></i> Gõ từ tiếng Anh</button>
+      <button class="mode-btn" data-mode="mcq"><i class="bi bi-ui-radios"></i> Trắc nghiệm</button>
+      <button class="mode-btn" data-mode="flashcard"><i class="bi bi-card-text"></i> Flashcard</button>
+    </div>
+
+    <div id="quizArea">
+      <div class="empty-box">Đang tải từ vựng từ đám mây...</div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2Low-9b2yzgpDtgxqclZsHfD2uGWlWTc",
+      authDomain: "vocab-trainer-9d684.firebaseapp.com",
+      projectId: "vocab-trainer-9d684",
+      storageBucket: "vocab-trainer-9d684.firebasestorage.app",
+      messagingSenderId: "271038625171",
+      appId: "1:271038625171:web:e1fe16faea4943fec2e466",
+      measurementId: "G-5WPDY3DRQJ"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const vocabCol = db.collection('vocab');
+
+    let allWords = [];
+    let deck = [];
+    let wrongWords = [];
+    let currentIndex = 0;
+    let score = 0;
+    let mode = 'typing';
+    let answered = false;
+    let flipped = false;
+
+    const quizArea = document.getElementById('quizArea');
+    const scopeSelect = document.getElementById('scopeSelect');
+    const accentSelect = document.getElementById('accentSelect');
+
+    const savedAccent = localStorage.getItem('vocab_accent');
+    if (savedAccent) accentSelect.value = savedAccent;
+    accentSelect.addEventListener('change', () => localStorage.setItem('vocab_accent', accentSelect.value));
+
+    async function initCloud() {
+      try {
+        const snapshot = await vocabCol.get();
+        allWords = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        startQuiz();
+      } catch (err) {
+        console.error(err);
+        quizArea.innerHTML = `<div class="empty-box">Lỗi kết nối Firebase. Kiểm tra lại tab Quy tắc (Rules) trên Firestore.</div>`;
+      }
+    }
+
+    function speak(text, rate = 0.95) {
+      if (!text || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const lang = accentSelect.value || 'en-US';
+      utter.lang = lang;
+      utter.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find(v => v.lang === lang) || voices.find(v => v.lang.startsWith('en'));
+      if (matched) utter.voice = matched;
+      window.speechSynthesis.speak(utter);
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function startQuiz(customDeck = null) {
+      const filtered = customDeck || (
+        scopeSelect.value === 'learning'
+          ? allWords.filter(w => !w.mastered)
+          : allWords
+      );
+      deck = shuffle(filtered);
+      wrongWords = [];
+      currentIndex = 0;
+      score = 0;
+      renderQuestion();
+    }
+
+    async function markMastered(id, status) {
+      const target = allWords.find(w => w.id === id);
+      if (target) target.mastered = status;
+      await vocabCol.doc(id).update({ mastered: status }).catch(console.error);
+    }
+
+    function renderQuestion() {
+      if (allWords.length === 0) {
+        quizArea.innerHTML = `
+          <div class="empty-box">
+            <h3>Chưa có từ vựng nào trên đám mây</h3>
+            <p style="color:var(--muted); margin: 10px 0 18px;">Hãy quay lại trang Thêm từ để nhập từ vựng trước nhé.</p>
+            <a href="index.html" class="btn-primary" style="text-decoration:none; display:inline-block;">Thêm từ vựng ngay</a>
+          </div>`;
+        return;
+      }
+
+      if (deck.length === 0) {
+        quizArea.innerHTML = `
+          <div class="empty-box">
+            <h3>Bạn đã thuộc hết các từ trong mục này!</h3>
+            <p style="color:var(--muted); margin: 10px 0 18px;">Chuyển bộ lọc sang "Tất cả từ vựng" để ôn lại toàn bộ.</p>
+            <button class="btn-primary" onclick="scopeSelect.value='all'; startQuiz();">Ôn tất cả từ</button>
+          </div>`;
+        return;
+      }
+
+      if (currentIndex >= deck.length) {
+        renderSummary();
+        return;
+      }
+
+      const word = deck[currentIndex];
+      answered = false;
+      flipped = false;
+      const pct = Math.round((currentIndex / deck.length) * 100);
+
+      const headerHTML = `
+        <div class="stats-bar">
+          <span>Câu <strong>${currentIndex + 1}</strong> / ${deck.length}</span>
+          <span>Đúng: <strong style="color:var(--success)">${score}</strong></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      `;
+
+      if (mode === 'typing') {
+        quizArea.innerHTML = `
+          ${headerHTML}
+          <div class="quiz-card">
+            <div class="audio-controls">
+              <button type="button" class="btn-audio" onclick="speak('${escapeHTML(word.en).replace(/'/g, "\\'")}', 0.95)">
+                <i class="bi bi-volume-up-fill"></i> Nghe phát âm
+              </button>
+              <button type="button" class="btn-audio" onclick="speak('${escapeHTML(word.en).replace(/'/g, "\\'")}', 0.65)">
+                <i class="bi bi-tortoise"></i> Nghe chậm
+              </button>
+            </div>
+            <div class="prompt-label">Nghĩa tiếng Việt ${word.pos ? `(${escapeHTML(word.pos)})` : ''}</div>
+            <div class="prompt-main">${escapeHTML(word.vi)}</div>
+            <div class="prompt-sub">${word.note ? `Gợi ý: ${escapeHTML(word.note)}` : 'Nghe phát âm và gõ lại từ tiếng Anh tương ứng'}</div>
+
+            <form class="type-form" id="typingForm">
+              <input type="text" id="answerInput" class="type-input" placeholder="Gõ từ tiếng Anh..." autocomplete="off" autofocus />
+              <div id="feedback" class="feedback"></div>
+              <button type="submit" class="btn-primary" id="actionBtn">Kiểm tra</button>
+            </form>
+          </div>
+        `;
+        speak(word.en, 0.95);
+        const input = document.getElementById('answerInput');
+        input.focus();
+
+        document.getElementById('typingForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (answered) {
+            currentIndex++;
+            renderQuestion();
+            return;
+          }
+          const userAns = input.value.trim().toLowerCase();
+          const correctAns = word.en.trim().toLowerCase();
+          if (!userAns) return;
+
+          answered = true;
+          const fb = document.getElementById('feedback');
+          const btn = document.getElementById('actionBtn');
+
+          if (userAns === correctAns) {
+            score++;
+            input.classList.add('correct');
+            fb.className = 'feedback show ok';
+            fb.innerHTML = `<i class="bi bi-check-circle-fill"></i> Chính xác! <strong>${escapeHTML(word.en)}</strong>`;
+            markMastered(word.id, true);
+          } else {
+            input.classList.add('wrong');
+            fb.className = 'feedback show err';
+            fb.innerHTML = `<i class="bi bi-x-circle-fill"></i> Chưa đúng. Đáp án là: <strong>${escapeHTML(word.en)}</strong>`;
+            wrongWords.push(word);
+          }
+          speak(word.en, 0.95);
+          btn.textContent = 'Câu tiếp theo →';
+        });
+      }
+
+      else if (mode === 'mcq') {
+        if (allWords.length < 4) {
+          quizArea.innerHTML = `
+            <div class="empty-box">
+              <h3>Cần tối thiểu 4 từ vựng để chơi Trắc nghiệm</h3>
+              <p style="color:var(--muted); margin: 10px 0 18px;">Hiện bạn đang có ${allWords.length} từ. Hãy dùng chế độ "Gõ từ tiếng Anh" hoặc thêm từ nhé.</p>
+            </div>`;
+          return;
+        }
+
+        const distractors = shuffle(allWords.filter(w => w.id !== word.id)).slice(0, 3);
+        const choices = shuffle([word, ...distractors]);
+
+        quizArea.innerHTML = `
+          ${headerHTML}
+          <div class="quiz-card">
+            <div class="audio-controls">
+              <button type="button" class="btn-audio" onclick="speak('${escapeHTML(word.en).replace(/'/g, "\\'")}', 0.95)">
+                <i class="bi bi-volume-up-fill"></i> Đọc lại
+              </button>
+            </div>
+            <div class="prompt-label">Chọn nghĩa tiếng Việt đúng của từ:</div>
+            <div class="prompt-main">${escapeHTML(word.en)}</div>
+            <div class="prompt-sub">${word.pos ? `Loại từ: (${escapeHTML(word.pos)})` : ''}</div>
+
+            <div class="options-grid" id="optionsGrid">
+              ${choices.map(c => `
+                <button type="button" class="opt-btn" data-id="${c.id}">${escapeHTML(c.vi)}</button>
+              `).join('')}
+            </div>
+            <div id="feedback" class="feedback"></div>
+            <button type="button" class="btn-primary" id="nextMcqBtn" style="display:none;">Câu tiếp theo →</button>
+          </div>
+        `;
+        speak(word.en, 0.95);
+
+        document.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (answered) return;
+            answered = true;
+            const pickedId = btn.dataset.id;
+            const fb = document.getElementById('feedback');
+
+            document.querySelectorAll('.opt-btn').forEach(b => {
+              b.disabled = true;
+              if (b.dataset.id === word.id) b.classList.add('correct');
+            });
+
+            if (pickedId === word.id) {
+              score++;
+              fb.className = 'feedback show ok';
+              fb.innerHTML = `<i class="bi bi-check-circle-fill"></i> Chính xác!`;
+              markMastered(word.id, true);
+            } else {
+              btn.classList.add('wrong');
+              fb.className = 'feedback show err';
+              fb.innerHTML = `<i class="bi bi-x-circle-fill"></i> Sai rồi! Nghĩa đúng: <strong>${escapeHTML(word.vi)}</strong>`;
+              wrongWords.push(word);
+            }
+            document.getElementById('nextMcqBtn').style.display = 'inline-block';
+          });
+        });
+
+        document.getElementById('nextMcqBtn').addEventListener('click', () => {
+          currentIndex++;
+          renderQuestion();
+        });
+      }
+
+      else if (mode === 'flashcard') {
+        quizArea.innerHTML = `
+          ${headerHTML}
+          <div class="quiz-card">
+            <div class="audio-controls">
+              <button type="button" class="btn-audio" onclick="speak('${escapeHTML(word.en).replace(/'/g, "\\'")}', 0.95)">
+                <i class="bi bi-volume-up-fill"></i> Nghe phát âm
+              </button>
+            </div>
+            <div class="flashcard-box" id="flashcardBox">
+              <div class="prompt-label" id="fcSide">MẶT TRƯỚC (Bấm vào thẻ để lật)</div>
+              <div class="prompt-main" id="fcText">${escapeHTML(word.en)}</div>
+              <div class="prompt-sub" id="fcSub">${word.pos ? `(${escapeHTML(word.pos)})` : ''}</div>
+            </div>
+            <div class="fc-actions">
+              <button type="button" class="btn-danger" id="fcHardBtn"><i class="bi bi-arrow-repeat"></i> Chưa nhớ</button>
+              <button type="button" class="btn-success" id="fcEasyBtn"><i class="bi bi-check-lg"></i> Đã nhớ</button>
+            </div>
+          </div>
+        `;
+        speak(word.en, 0.95);
+
+        document.getElementById('flashcardBox').addEventListener('click', () => {
+          flipped = !flipped;
+          document.getElementById('fcSide').textContent = flipped ? 'NGHĨA TIẾNG VIỆT' : 'MẶT TRƯỚC (Bấm vào thẻ để lật)';
+          document.getElementById('fcText').textContent = flipped ? word.vi : word.en;
+          document.getElementById('fcSub').textContent = flipped ? (word.note || '') : (word.pos ? `(${word.pos})` : '');
+          if (!flipped) speak(word.en, 0.95);
+        });
+
+        document.getElementById('fcHardBtn').addEventListener('click', () => {
+          wrongWords.push(word);
+          markMastered(word.id, false);
+          currentIndex++;
+          renderQuestion();
+        });
+
+        document.getElementById('fcEasyBtn').addEventListener('click', () => {
+          score++;
+          markMastered(word.id, true);
+          currentIndex++;
+          renderQuestion();
+        });
+      }
+    }
+
+    function renderSummary() {
+      const accuracy = Math.round((score / deck.length) * 100);
+      quizArea.innerHTML = `
+        <div class="quiz-card">
+          <i class="bi bi-trophy-fill" style="font-size: 2.8rem; color: #f59e0b;"></i>
+          <h2 style="margin-top: 10px;">Hoàn thành bài kiểm tra!</h2>
+          <p style="font-size: 1.1rem; margin: 12px 0; color: var(--muted);">
+            Bạn trả lời đúng <strong style="color:var(--success)">${score}/${deck.length}</strong> từ (${accuracy}%)
+          </p>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top: 20px;">
+            <button class="btn-primary" onclick="startQuiz()">Làm lại từ đầu</button>
+            ${wrongWords.length > 0 ? `<button class="btn-danger" onclick="startQuiz(wrongWords)">Ôn lại ${wrongWords.length} từ làm sai</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = btn.dataset.mode;
+        startQuiz();
+      });
+    });
+
+    scopeSelect.addEventListener('change', () => startQuiz());
+
+    initCloud();
+  </script>
+</body>
+</html>
