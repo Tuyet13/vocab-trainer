@@ -3,137 +3,208 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kiểm Tra Từ Vựng</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <title>Phòng Luyện Từ | Vocab Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23db2777'><path d='M3.1.7a.5.5 0 0 1 .4-.2h9a.5.5 0 0 1 .4.2l2.976 3.974c.149.185.156.45.01.644L8.4 15.3a.5.5 0 0 1-.8 0L.1 5.3a.5.5 0 0 1 0-.6l3-4z'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <style>
     :root {
-      --bg: #f6f8fc;
-      --card: #ffffff;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --primary-soft: #eef2ff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --success: #10b981;
+      --bg-grad: radial-gradient(circle at 15% 15%, #fce7f3 0%, transparent 45%),
+                 radial-gradient(circle at 85% 20%, #ede9fe 0%, transparent 45%),
+                 radial-gradient(circle at 50% 90%, #fef3c7 0%, transparent 45%),
+                 #fdfaff;
+      --glass-strong: rgba(255, 255, 255, 0.95);
+      --primary: #db2777;
+      --secondary: #7c3aed;
+      --brand-grad: linear-gradient(135deg, #db2777 0%, #7c3aed 100%);
+      --text: #1f1635;
+      --muted: #6b5e80;
+      --border: rgba(219, 39, 119, 0.16);
+      --success: #059669;
       --success-bg: #ecfdf5;
-      --danger: #ef4444;
-      --danger-bg: #fef2f2;
-      --radius: 16px;
+      --warning: #d97706;
+      --danger: #e11d48;
+      --danger-bg: #fff1f2;
+      --radius: 20px;
+      --shadow: 0 14px 36px rgba(124, 58, 237, 0.09);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px; }
-    .container { max-width: 720px; margin: 0 auto; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body {
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 22px 16px 36px;
+      overflow-x: hidden;
+    }
+
+    #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+    .container { max-width: 750px; margin: 0 auto; position: relative; z-index: 1; }
+
+    .sig-wrap { display: flex; justify-content: center; margin-bottom: 16px; }
+    .sig-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(219, 39, 119, 0.28);
+      padding: 6px 16px; border-radius: 99px;
+      font-size: 0.8rem; font-weight: 700;
+      background-image: linear-gradient(135deg, #be185d, #6d28d9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-color: #fff;
+      box-shadow: 0 4px 14px rgba(219, 39, 119, 0.1);
+    }
+    .sig-pill i { -webkit-text-fill-color: #db2777; }
 
     .topbar {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      margin-bottom: 20px; flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 16px; flex-wrap: wrap;
     }
     .btn-back {
       display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 15px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; transition: 0.2s;
+      background: var(--glass-strong); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 15px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; transition: 0.2s;
     }
-    .btn-back:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-back:hover { border-color: var(--primary); color: var(--primary); transform: translateX(-2px); }
 
     .controls { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill-select {
-      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); font-size: 0.88rem; cursor: pointer;
+      padding: 8px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--glass-strong); color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer;
     }
 
     .mode-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      background: #e2e8f0; padding: 5px; border-radius: 12px; margin-bottom: 18px;
+      background: rgba(237, 233, 254, 0.8); padding: 6px; border-radius: 14px; margin-bottom: 18px;
+      border: 1px solid var(--border);
     }
     .mode-btn {
-      border: none; background: transparent; padding: 9px 10px; border-radius: 9px;
-      font-weight: 600; font-size: 0.88rem; color: var(--muted); cursor: pointer; transition: 0.2s;
+      border: none; background: transparent; padding: 10px; border-radius: 10px;
+      font-weight: 700; font-size: 0.88rem; color: var(--muted); cursor: pointer; transition: 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .mode-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .mode-btn.active {
+      background: #fff; color: var(--primary);
+      box-shadow: 0 4px 12px rgba(219, 39, 119, 0.14);
+    }
 
     .stats-bar {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.88rem; color: var(--muted); margin-bottom: 10px;
+      font-size: 0.88rem; color: var(--muted); margin-bottom: 9px; font-weight: 600;
     }
-    .progress-track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
-    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+    .progress-track { height: 9px; background: #ede9fe; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+    .progress-fill { height: 100%; background: var(--brand-grad); width: 0%; transition: width 0.35s ease; }
 
     .quiz-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 28px 24px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05); text-align: center;
+      background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 30px 24px; box-shadow: var(--shadow); text-align: center;
     }
+    .meta-badges { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .meta-pill {
+      font-size: 0.78rem; padding: 4px 11px; border-radius: 99px;
+      background: #fce7f3; color: #be185d; font-weight: 700;
+    }
+    .meta-pill.lvl { background: #ede9fe; color: #6d28d9; }
+
     .audio-controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
     .btn-audio {
       display: inline-flex; align-items: center; gap: 6px; border: none;
-      background: var(--primary-soft); color: var(--primary); padding: 10px 16px;
-      border-radius: 99px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.15s;
+      background: linear-gradient(135deg, #fce7f3, #ede9fe); color: var(--primary);
+      padding: 10px 18px; border-radius: 99px; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: 0.15s;
     }
-    .btn-audio:hover { background: var(--primary); color: #fff; }
+    .btn-audio:hover { background: var(--brand-grad); color: #fff; transform: scale(1.04); }
 
-    .prompt-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    .prompt-main { font-size: 1.75rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .prompt-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .prompt-main {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem; font-weight: 700; color: var(--text); margin-bottom: 8px;
+    }
     .prompt-sub { font-size: 0.92rem; color: var(--muted); margin-bottom: 22px; }
 
-    .type-form { max-width: 440px; margin: 0 auto; }
+    .type-form { max-width: 450px; margin: 0 auto; }
     .type-input {
-      width: 100%; padding: 14px 16px; font-size: 1.15rem; text-align: center;
-      border: 2px solid var(--border); border-radius: 12px; outline: none; transition: 0.2s;
+      width: 100%; padding: 14px 16px; font-size: 1.15rem; font-weight: 600; text-align: center;
+      border: 2px solid #eadcf0; border-radius: 14px; outline: none; transition: 0.2s;
     }
-    .type-input:focus { border-color: var(--primary); }
+    .type-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.12); }
     .type-input.correct { border-color: var(--success); background: var(--success-bg); color: #065f46; }
-    .type-input.wrong { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
+    .type-input.wrong { border-color: var(--danger); background: var(--danger-bg); color: #9f1239; }
 
     .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
     @media (max-width: 560px) { .options-grid { grid-template-columns: 1fr; } }
     .opt-btn {
-      padding: 14px 16px; border: 2px solid var(--border); border-radius: 12px;
-      background: #fff; font-size: 0.98rem; font-weight: 500; cursor: pointer; transition: 0.15s;
+      padding: 14px 16px; border: 2px solid #eadcf0; border-radius: 14px;
+      background: #fff; font-size: 0.96rem; font-weight: 600; color: var(--text); cursor: pointer; transition: 0.15s;
     }
-    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
-    .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: #065f46; font-weight: 600; }
-    .opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #fdf2f8; }
+    .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: #065f46; }
+    .opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #9f1239; }
 
     .flashcard-box {
-      border: 2px dashed #cbd5e1; border-radius: 14px; padding: 34px 20px;
-      cursor: pointer; transition: 0.2s; background: #fafbff;
+      border: 2px dashed rgba(219, 39, 119, 0.35); border-radius: 18px; padding: 36px 20px;
+      cursor: pointer; transition: 0.2s;
+      background: linear-gradient(135deg, rgba(252, 231, 243, 0.35), rgba(237, 233, 254, 0.35));
     }
-    .flashcard-box:hover { border-color: var(--primary); }
-    .fc-actions { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
+    .flashcard-box:hover { border-color: var(--primary); transform: scale(1.01); }
+    .fc-actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
 
-    .feedback { margin-top: 18px; padding: 12px 16px; border-radius: 12px; font-size: 0.95rem; display: none; }
+    .feedback { margin-top: 18px; padding: 13px 16px; border-radius: 14px; font-size: 0.94rem; font-weight: 600; display: none; }
     .feedback.show { display: block; }
     .feedback.ok { background: var(--success-bg); color: #065f46; }
-    .feedback.err { background: var(--danger-bg); color: #991b1b; }
+    .feedback.err { background: var(--danger-bg); color: #9f1239; }
 
     .btn-primary {
-      margin-top: 18px; background: var(--primary); color: #fff; border: none;
-      padding: 12px 26px; border-radius: 10px; font-weight: 600; font-size: 0.98rem;
-      cursor: pointer; transition: 0.2s;
+      margin-top: 18px; background: var(--brand-grad); color: #fff; border: none;
+      padding: 12px 28px; border-radius: 12px; font-weight: 700; font-size: 0.96rem;
+      cursor: pointer; transition: 0.2s; box-shadow: 0 6px 18px rgba(219, 39, 119, 0.25);
     }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; border: none; padding: 11px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; }
-    .btn-danger { background: var(--danger); color: #fff; border: none; padding: 11px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-success { background: var(--success); color: #fff; border: none; padding: 11px 18px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .btn-warn { background: var(--warning); color: #fff; border: none; padding: 11px 18px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .btn-danger { background: var(--danger); color: #fff; border: none; padding: 11px 18px; border-radius: 12px; font-weight: 700; cursor: pointer; }
 
     .empty-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 40px 20px; text-align: center;
+      background: var(--glass-strong); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 44px 20px; text-align: center; box-shadow: var(--shadow);
     }
+
+    .footer-sign { text-align: center; margin-top: 26px; font-size: 0.82rem; color: var(--muted); }
+    .footer-sign span { font-weight: 700; color: var(--primary); }
   </style>
 </head>
 <body>
+  <canvas id="fxCanvas"></canvas>
+
   <div class="container">
+    <div class="sig-wrap">
+      <div class="sig-pill">
+        <i class="bi bi-gem"></i>
+        Ý tưởng của người đẹp gái nhì thế gian &amp; Gemini
+        <i class="bi bi-stars"></i>
+      </div>
+    </div>
+
     <div class="topbar">
-      <a href="index.html" class="btn-back"><i class="bi bi-arrow-left"></i> Quay lại Thêm từ</a>
+      <a href="index.html" class="btn-back"><i class="bi bi-arrow-left"></i> Kho từ vựng</a>
 
       <div class="controls">
         <select id="scopeSelect" class="pill-select">
+          <option value="due">Đến hạn ôn hôm nay</option>
           <option value="all">Tất cả từ vựng</option>
-          <option value="learning">Chỉ từ chưa thuộc</option>
+        </select>
+        <select id="topicSelect" class="pill-select">
+          <option value="all">Mọi chủ đề</option>
+        </select>
+        <select id="limitSelect" class="pill-select" title="Số từ mỗi lượt">
+          <option value="10">10 từ / lượt</option>
+          <option value="20">20 từ / lượt</option>
+          <option value="9999">Ôn hết</option>
         </select>
         <select id="accentSelect" class="pill-select">
-          <option value="en-US">🇺🇸 Giọng Mỹ</option>
-          <option value="en-GB">🇬🇧 Giọng Anh</option>
+          <option value="en-US">US</option>
+          <option value="en-GB">UK</option>
         </select>
       </div>
     </div>
@@ -145,7 +216,11 @@
     </div>
 
     <div id="quizArea">
-      <div class="empty-box">Đang tải từ vựng từ đám mây...</div>
+      <div class="empty-box">Đang tải lịch ôn tập từ đám mây...</div>
+    </div>
+
+    <div class="footer-sign">
+      <i class="bi bi-stars" style="color:#db2777"></i> Ý tưởng của <span>người đẹp gái nhì thế gian</span> &amp; <span>Gemini</span>
     </div>
   </div>
 
@@ -168,32 +243,111 @@
     const db = firebase.firestore();
     const vocabCol = db.collection('vocab');
 
+    // Mốc giãn cách (ngày): Cấp 1 -> 1 ngày, Cấp 2 -> 3 ngày, Cấp 3 -> 7 ngày, Cấp 4 -> 14 ngày, Cấp 5 -> 30 ngày
+    const SRS_INTERVAL_DAYS = [0, 1, 3, 7, 14, 30];
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const PRAISES = [
+      "Đỉnh nóc kịch trần luôn!",
+      "Trí nhớ 10 điểm không có nhưng!",
+      "Quá xuất sắc, từ này sao làm khó được bạn!",
+      "Chuẩn không cần chỉnh, nhớ dai phết!"
+    ];
+    const ROASTS = [
+      "Toang nhẹ rồi, cày lại từ này ngay nha!",
+      "Hơi lú một xíu thôi, lưu tâm từ này nè!",
+      "Suýt thì đúng, ôn lại liền cho nhớ dai!"
+    ];
+
     let allWords = [];
     let deck = [];
     let wrongWords = [];
     let currentIndex = 0;
     let score = 0;
+    let streak = 0;
     let mode = 'typing';
     let answered = false;
     let flipped = false;
 
     const quizArea = document.getElementById('quizArea');
     const scopeSelect = document.getElementById('scopeSelect');
+    const topicSelect = document.getElementById('topicSelect');
+    const limitSelect = document.getElementById('limitSelect');
     const accentSelect = document.getElementById('accentSelect');
+
+    // Particle celebration
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function burstConfetti(count = 45) {
+      const colors = ['#db2777', '#7c3aed', '#f59e0b', '#10b981', '#ec4899'];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.38;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const speed = 3 + Math.random() * 6;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          size: 4 + Math.random() * 5,
+          color: colors[i % colors.length],
+          alpha: 1
+        });
+      }
+    }
+
+    function animateFx() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.alpha *= 0.96;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateFx);
+    }
+    animateFx();
 
     const savedAccent = localStorage.getItem('vocab_accent');
     if (savedAccent) accentSelect.value = savedAccent;
     accentSelect.addEventListener('change', () => localStorage.setItem('vocab_accent', accentSelect.value));
 
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
     async function initCloud() {
       try {
         const snapshot = await vocabCol.get();
         allWords = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        populateTopics();
         startQuiz();
       } catch (err) {
         console.error(err);
-        quizArea.innerHTML = `<div class="empty-box">Lỗi kết nối Firebase. Kiểm tra lại tab Quy tắc (Rules) trên Firestore.</div>`;
+        quizArea.innerHTML = `<div class="empty-box">Lỗi kết nối Firebase. Kiểm tra lại tab Quy tắc (Rules).</div>`;
       }
+    }
+
+    function populateTopics() {
+      const topics = [...new Set(allWords.map(w => (w.topic || 'Chung').trim()).filter(Boolean))].sort();
+      topicSelect.innerHTML = `<option value="all">Mọi chủ đề</option>` +
+        topics.map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
+    }
+
+    function isDue(word) {
+      return !word.nextReview || word.nextReview <= Date.now();
     }
 
     function speak(text, rate = 0.95) {
@@ -222,26 +376,62 @@
     }
 
     function escapeHTML(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function startQuiz(customDeck = null) {
-      const filtered = customDeck || (
-        scopeSelect.value === 'learning'
-          ? allWords.filter(w => !w.mastered)
-          : allWords
-      );
-      deck = shuffle(filtered);
+      if (customDeck) {
+        deck = shuffle(customDeck);
+      } else {
+        const scope = scopeSelect.value;
+        const topic = topicSelect.value;
+        const limit = parseInt(limitSelect.value, 10);
+
+        let pool = allWords.filter(w => {
+          const wTopic = (w.topic || 'Chung').trim();
+          const matchScope = scope === 'all' || isDue(w);
+          const matchTopic = topic === 'all' || wTopic === topic;
+          return matchScope && matchTopic;
+        });
+
+        pool = shuffle(pool).sort((a, b) => (a.srsLevel || 0) - (b.srsLevel || 0));
+        deck = pool.slice(0, limit);
+      }
+
       wrongWords = [];
       currentIndex = 0;
       score = 0;
+      streak = 0;
       renderQuestion();
     }
 
-    async function markMastered(id, status) {
-      const target = allWords.find(w => w.id === id);
-      if (target) target.mastered = status;
-      await vocabCol.doc(id).update({ mastered: status }).catch(console.error);
+    async function updateSrsProgress(word, resultType) {
+      let currentLevel = word.srsLevel || 0;
+      let nextLevel = 0;
+
+      if (resultType === 'good') {
+        nextLevel = Math.min(currentLevel + 1, SRS_INTERVAL_DAYS.length - 1);
+      } else if (resultType === 'hard') {
+        nextLevel = 1;
+      } else {
+        nextLevel = 0;
+      }
+
+      const days = SRS_INTERVAL_DAYS[nextLevel];
+      const nextReview = Date.now() + days * DAY_MS;
+      const mastered = nextLevel >= 2;
+
+      word.srsLevel = nextLevel;
+      word.nextReview = nextReview;
+      word.mastered = mastered;
+
+      await vocabCol.doc(word.id).update({
+        srsLevel: nextLevel,
+        nextReview: nextReview,
+        mastered: mastered
+      }).catch(console.error);
+
+      return days;
     }
 
     function renderQuestion() {
@@ -249,19 +439,30 @@
         quizArea.innerHTML = `
           <div class="empty-box">
             <h3>Chưa có từ vựng nào trên đám mây</h3>
-            <p style="color:var(--muted); margin: 10px 0 18px;">Hãy quay lại trang Thêm từ để nhập từ vựng trước nhé.</p>
+            <p style="color:var(--muted); margin: 10px 0 18px;">Hãy quay lại Kho từ vựng để nạp từ mới nhé.</p>
             <a href="index.html" class="btn-primary" style="text-decoration:none; display:inline-block;">Thêm từ vựng ngay</a>
           </div>`;
         return;
       }
 
       if (deck.length === 0) {
+        const remainingDue = allWords.filter(isDue).length;
         quizArea.innerHTML = `
           <div class="empty-box">
-            <h3>Bạn đã thuộc hết các từ trong mục này!</h3>
-            <p style="color:var(--muted); margin: 10px 0 18px;">Chuyển bộ lọc sang "Tất cả từ vựng" để ôn lại toàn bộ.</p>
-            <button class="btn-primary" onclick="scopeSelect.value='all'; startQuiz();">Ôn tất cả từ</button>
+            <i class="bi bi-award-fill" style="font-size: 2.8rem; color: var(--primary);"></i>
+            <h3 style="margin-top:10px;">Xong sạch từ đến hạn trong mục này rồi!</h3>
+            <p style="color:var(--muted); margin: 10px 0 18px;">
+              ${remainingDue > 0
+                ? `Vẫn còn <strong>${remainingDue}</strong> từ đến hạn ở các chủ đề khác nha.`
+                : 'Tất cả từ vựng đều đang được giãn cách đúng lịch.'}
+            </p>
+            <button class="btn-primary" id="freeStudyBtn">Ôn tự do toàn bộ từ</button>
           </div>`;
+        document.getElementById('freeStudyBtn').addEventListener('click', () => {
+          scopeSelect.value = 'all';
+          topicSelect.value = 'all';
+          startQuiz();
+        });
         return;
       }
 
@@ -271,28 +472,38 @@
       }
 
       const word = deck[currentIndex];
+      const topic = (word.topic || 'Chung').trim();
+      const level = word.srsLevel || 0;
       answered = false;
       flipped = false;
       const pct = Math.round((currentIndex / deck.length) * 100);
 
       const headerHTML = `
         <div class="stats-bar">
-          <span>Câu <strong>${currentIndex + 1}</strong> / ${deck.length}</span>
-          <span>Đúng: <strong style="color:var(--success)">${score}</strong></span>
+          <span>Từ <strong>${currentIndex + 1}</strong> / ${deck.length}</span>
+          <span>Chuỗi đúng: <strong style="color:var(--primary)">${streak}</strong> • Điểm: <strong style="color:var(--success)">${score}</strong></span>
         </div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      `;
+
+      const metaHTML = `
+        <div class="meta-badges">
+          <span class="meta-pill"><i class="bi bi-folder2-open"></i> ${escapeHTML(topic)}</span>
+          <span class="meta-pill lvl"><i class="bi bi-stars"></i> Cấp trí nhớ: ${level}/5</span>
+        </div>
       `;
 
       if (mode === 'typing') {
         quizArea.innerHTML = `
           ${headerHTML}
           <div class="quiz-card">
+            ${metaHTML}
             <div class="audio-controls">
-              <button type="button" class="btn-audio" onclick="speak('${escapeHTML(word.en).replace(/'/g, "\\'")}', 0.95)">
+              <button type="button" class="btn-audio" id="speakNormalBtn">
                 <i class="bi bi-volume-up-fill"></i> Nghe phát âm
               </button>
-              <button type="button" class="btn-audio" onclick="speak('${escapeHTML(word.en).replace(/'/g, "\\'")}', 0.65)">
-                <i class="bi bi-tortoise"></i> Nghe chậm
+              <button type="button" class="btn-audio" id="speakSlowBtn">
+                <i class="bi bi-soundwave"></i> Nghe chậm
               </button>
             </div>
             <div class="prompt-label">Nghĩa tiếng Việt ${word.pos ? `(${escapeHTML(word.pos)})` : ''}</div>
@@ -306,11 +517,14 @@
             </form>
           </div>
         `;
+        document.getElementById('speakNormalBtn').addEventListener('click', () => speak(word.en, 0.95));
+        document.getElementById('speakSlowBtn').addEventListener('click', () => speak(word.en, 0.65));
+
         speak(word.en, 0.95);
         const input = document.getElementById('answerInput');
         input.focus();
 
-        document.getElementById('typingForm').addEventListener('submit', (e) => {
+        document.getElementById('typingForm').addEventListener('submit', async (e) => {
           e.preventDefault();
           if (answered) {
             currentIndex++;
@@ -327,14 +541,18 @@
 
           if (userAns === correctAns) {
             score++;
+            streak++;
+            if (streak > 0 && streak % 3 === 0) burstConfetti(28);
             input.classList.add('correct');
+            const nextDays = await updateSrsProgress(word, 'good');
             fb.className = 'feedback show ok';
-            fb.innerHTML = `<i class="bi bi-check-circle-fill"></i> Chính xác! <strong>${escapeHTML(word.en)}</strong>`;
-            markMastered(word.id, true);
+            fb.innerHTML = `<i class="bi bi-check-circle-fill"></i> ${pickRandom(PRAISES)} (<strong>${escapeHTML(word.en)}</strong> — hẹn ôn sau <strong>${nextDays} ngày</strong>)`;
           } else {
+            streak = 0;
             input.classList.add('wrong');
+            await updateSrsProgress(word, 'again');
             fb.className = 'feedback show err';
-            fb.innerHTML = `<i class="bi bi-x-circle-fill"></i> Chưa đúng. Đáp án là: <strong>${escapeHTML(word.en)}</strong>`;
+            fb.innerHTML = `<i class="bi bi-x-circle-fill"></i> ${pickRandom(ROASTS)} Đáp án: <strong>${escapeHTML(word.en)}</strong>`;
             wrongWords.push(word);
           }
           speak(word.en, 0.95);
@@ -358,8 +576,9 @@
         quizArea.innerHTML = `
           ${headerHTML}
           <div class="quiz-card">
+            ${metaHTML}
             <div class="audio-controls">
-              <button type="button" class="btn-audio" onclick="speak('${escapeHTML(word.en).replace(/'/g, "\\'")}', 0.95)">
+              <button type="button" class="btn-audio" id="speakMcqBtn">
                 <i class="bi bi-volume-up-fill"></i> Đọc lại
               </button>
             </div>
@@ -369,17 +588,18 @@
 
             <div class="options-grid" id="optionsGrid">
               ${choices.map(c => `
-                <button type="button" class="opt-btn" data-id="${c.id}">${escapeHTML(c.vi)}</button>
+                <button type="button" class="opt-btn" data-id="${escapeHTML(c.id)}">${escapeHTML(c.vi)}</button>
               `).join('')}
             </div>
             <div id="feedback" class="feedback"></div>
             <button type="button" class="btn-primary" id="nextMcqBtn" style="display:none;">Câu tiếp theo →</button>
           </div>
         `;
+        document.getElementById('speakMcqBtn').addEventListener('click', () => speak(word.en, 0.95));
         speak(word.en, 0.95);
 
         document.querySelectorAll('.opt-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             if (answered) return;
             answered = true;
             const pickedId = btn.dataset.id;
@@ -392,13 +612,17 @@
 
             if (pickedId === word.id) {
               score++;
+              streak++;
+              if (streak > 0 && streak % 3 === 0) burstConfetti(28);
+              const nextDays = await updateSrsProgress(word, 'good');
               fb.className = 'feedback show ok';
-              fb.innerHTML = `<i class="bi bi-check-circle-fill"></i> Chính xác!`;
-              markMastered(word.id, true);
+              fb.innerHTML = `<i class="bi bi-check-circle-fill"></i> ${pickRandom(PRAISES)} Hẹn ôn sau <strong>${nextDays} ngày</strong>.`;
             } else {
+              streak = 0;
               btn.classList.add('wrong');
+              await updateSrsProgress(word, 'again');
               fb.className = 'feedback show err';
-              fb.innerHTML = `<i class="bi bi-x-circle-fill"></i> Sai rồi! Nghĩa đúng: <strong>${escapeHTML(word.vi)}</strong>`;
+              fb.innerHTML = `<i class="bi bi-x-circle-fill"></i> ${pickRandom(ROASTS)} Nghĩa đúng: <strong>${escapeHTML(word.vi)}</strong>`;
               wrongWords.push(word);
             }
             document.getElementById('nextMcqBtn').style.display = 'inline-block';
@@ -412,11 +636,13 @@
       }
 
       else if (mode === 'flashcard') {
+        const nextGoodDays = SRS_INTERVAL_DAYS[Math.min(level + 1, SRS_INTERVAL_DAYS.length - 1)];
         quizArea.innerHTML = `
           ${headerHTML}
           <div class="quiz-card">
+            ${metaHTML}
             <div class="audio-controls">
-              <button type="button" class="btn-audio" onclick="speak('${escapeHTML(word.en).replace(/'/g, "\\'")}', 0.95)">
+              <button type="button" class="btn-audio" id="speakFcBtn">
                 <i class="bi bi-volume-up-fill"></i> Nghe phát âm
               </button>
             </div>
@@ -426,11 +652,13 @@
               <div class="prompt-sub" id="fcSub">${word.pos ? `(${escapeHTML(word.pos)})` : ''}</div>
             </div>
             <div class="fc-actions">
-              <button type="button" class="btn-danger" id="fcHardBtn"><i class="bi bi-arrow-repeat"></i> Chưa nhớ</button>
-              <button type="button" class="btn-success" id="fcEasyBtn"><i class="bi bi-check-lg"></i> Đã nhớ</button>
+              <button type="button" class="btn-danger" id="fcAgainBtn"><i class="bi bi-arrow-repeat"></i> Quên (Hôm nay)</button>
+              <button type="button" class="btn-warn" id="fcHardBtn"><i class="bi bi-hourglass-split"></i> Nhớ tạm (1 ngày)</button>
+              <button type="button" class="btn-success" id="fcGoodBtn"><i class="bi bi-check-lg"></i> Nhớ rõ (${nextGoodDays} ngày)</button>
             </div>
           </div>
         `;
+        document.getElementById('speakFcBtn').addEventListener('click', () => speak(word.en, 0.95));
         speak(word.en, 0.95);
 
         document.getElementById('flashcardBox').addEventListener('click', () => {
@@ -441,16 +669,26 @@
           if (!flipped) speak(word.en, 0.95);
         });
 
-        document.getElementById('fcHardBtn').addEventListener('click', () => {
+        document.getElementById('fcAgainBtn').addEventListener('click', async () => {
+          streak = 0;
           wrongWords.push(word);
-          markMastered(word.id, false);
+          await updateSrsProgress(word, 'again');
           currentIndex++;
           renderQuestion();
         });
 
-        document.getElementById('fcEasyBtn').addEventListener('click', () => {
+        document.getElementById('fcHardBtn').addEventListener('click', async () => {
           score++;
-          markMastered(word.id, true);
+          streak++;
+          await updateSrsProgress(word, 'hard');
+          currentIndex++;
+          renderQuestion();
+        });
+
+        document.getElementById('fcGoodBtn').addEventListener('click', async () => {
+          score++;
+          streak++;
+          await updateSrsProgress(word, 'good');
           currentIndex++;
           renderQuestion();
         });
@@ -459,19 +697,31 @@
 
     function renderSummary() {
       const accuracy = Math.round((score / deck.length) * 100);
+      const remainingDue = allWords.filter(isDue).length;
+      if (accuracy >= 70) burstConfetti(60);
+
       quizArea.innerHTML = `
         <div class="quiz-card">
-          <i class="bi bi-trophy-fill" style="font-size: 2.8rem; color: #f59e0b;"></i>
-          <h2 style="margin-top: 10px;">Hoàn thành bài kiểm tra!</h2>
-          <p style="font-size: 1.1rem; margin: 12px 0; color: var(--muted);">
-            Bạn trả lời đúng <strong style="color:var(--success)">${score}/${deck.length}</strong> từ (${accuracy}%)
+          <i class="bi bi-trophy-fill" style="font-size: 3rem; color: #f59e0b;"></i>
+          <h2 style="font-family:'Playfair Display',serif; margin-top: 10px; font-size:1.7rem;">Hoàn thành lượt luyện từ!</h2>
+          <p style="font-size: 1.05rem; margin: 12px 0; color: var(--muted);">
+            Tỷ lệ chuẩn xác: <strong style="color:var(--success)">${score}/${deck.length}</strong> từ (${accuracy}%).
+            ${remainingDue > 0 ? `<br/>Còn <strong>${remainingDue}</strong> từ đến hạn hôm nay.` : '<br/>Bạn đã dọn sạch từ đến hạn hôm nay rồi!'}
           </p>
           <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top: 20px;">
-            <button class="btn-primary" onclick="startQuiz()">Làm lại từ đầu</button>
-            ${wrongWords.length > 0 ? `<button class="btn-danger" onclick="startQuiz(wrongWords)">Ôn lại ${wrongWords.length} từ làm sai</button>` : ''}
+            <button class="btn-primary" id="nextTurnBtn">${remainingDue > 0 ? 'Học lượt tiếp theo →' : 'Ôn thêm từ tự do'}</button>
+            ${wrongWords.length > 0 ? `<button class="btn-danger" id="retryWrongBtn">Cày lại ${wrongWords.length} từ vừa sai</button>` : ''}
           </div>
         </div>
       `;
+
+      document.getElementById('nextTurnBtn').addEventListener('click', () => {
+        if (remainingDue <= 0) scopeSelect.value = 'all';
+        startQuiz();
+      });
+
+      const retryBtn = document.getElementById('retryWrongBtn');
+      if (retryBtn) retryBtn.addEventListener('click', () => startQuiz(wrongWords));
     }
 
     document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -484,6 +734,8 @@
     });
 
     scopeSelect.addEventListener('change', () => startQuiz());
+    topicSelect.addEventListener('change', () => startQuiz());
+    limitSelect.addEventListener('change', () => startQuiz());
 
     initCloud();
   </script>
