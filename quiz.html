@@ -138,7 +138,9 @@
       padding: 14px 16px; border: 2px solid #eadcf0; border-radius: 14px;
       background: #fff; font-size: 0.96rem; font-weight: 600; color: var(--text); cursor: pointer; transition: 0.15s;
     }
+    .opt-translation { display: none; margin-top: 6px; font-size: 0.84rem; font-weight: 500; color: var(--muted); }
     .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #fdf2f8; }
+    .opt-btn.revealed .opt-translation { display: block; }
     .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: #065f46; }
     .opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #9f1239; }
 
@@ -588,7 +590,10 @@
 
             <div class="options-grid" id="optionsGrid">
               ${choices.map(c => `
-                <button type="button" class="opt-btn" data-id="${escapeHTML(c.id)}">${escapeHTML(c.vi)}</button>
+                <button type="button" class="opt-btn" data-id="${escapeHTML(c.id)}">
+                  ${escapeHTML(c.vi)}
+                  <span class="opt-translation">${escapeHTML(c.en)}</span>
+                </button>
               `).join('')}
             </div>
             <div id="feedback" class="feedback"></div>
@@ -607,6 +612,7 @@
 
             document.querySelectorAll('.opt-btn').forEach(b => {
               b.disabled = true;
+              b.classList.add('revealed');
               if (b.dataset.id === word.id) b.classList.add('correct');
             });
 
